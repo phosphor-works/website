@@ -8,7 +8,7 @@
 // per-window effects and /plasmazones/animations/ for transitions.
 //
 // Metadata lives in src/data/plasmazones/overlays.json, synced from
-// each shader's data/overlays/<id>/metadata.json via
+// each shader's packs/overlay/<id>/metadata.json in phosphor-shader-packs via
 // `npm run sync:plasmazones`.  Video previews are captured
 // separately via scripts/capture-shader-previews.sh against a
 // running daemon and land in public/plasmazones/shaders/<id>.webm
@@ -210,7 +210,7 @@ const videoFor = (shader: Shader) =>
                 <span class="muted">Enumerate, refresh, and open the user-shader directory from scripts.</span>
             </li>
             <li>
-                <a href="https://github.com/phosphor-works/PlasmaZones/tree/main/plasmazones/data/overlays">Bundled shader sources on GitHub →</a>
+                <a href="https://github.com/phosphor-works/phosphor-shader-packs/tree/main/packs/overlay">Bundled shader sources on GitHub →</a>
                 <span class="muted">Every shader listed here, complete with GLSL source for reference.</span>
             </li>
         </ul>

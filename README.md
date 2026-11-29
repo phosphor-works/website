@@ -72,8 +72,8 @@ repositories are checked out next to this one:
 
 | Checkout | Used for | Override |
 | --- | --- | --- |
-| `../PlasmaZones` | layouts, overlays, animations, scrolling templates, algorithms, changelog, D-Bus XML | `PLASMAZONES_SRC` |
-| `../phosphor-surface-packs` | the surface shader gallery | `PHOSPHOR_SURFACE_PACKS_SRC` |
+| `../PlasmaZones` | changelog, D-Bus XML, the overlay preview renderer | `PLASMAZONES_SRC` |
+| `../phosphor-shader-packs` | the overlay, surface and animation galleries | `PHOSPHOR_SHADER_PACKS_SRC` |
 | `../phosphor-libs` | core library headers, the Luau pin for the algorithm previews | `PHOSPHOR_LIBS_SRC` |
 | `../phosphor-engine-libs` | placement engine headers, the `pluau` prelude for the algorithm previews | `PHOSPHOR_ENGINE_LIBS_SRC` |
 | `../phosphor-shell-libs` | shell library headers | `PHOSPHOR_SHELL_LIBS_SRC` |

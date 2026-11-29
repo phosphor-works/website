@@ -39,17 +39,18 @@ const toc = extractGuideHeadings(import.meta.url);
                 reliable reference implementations.
             </p>
             <p class="muted">
-                Three families share this contract, one directory each. The
+                Three families share this contract, one directory each in the
+                <a href="https://github.com/phosphor-works/phosphor-shader-packs">phosphor-shader-packs</a>
+                repository. The
                 <a href="/plasmazones/shaders/">overlay shaders</a> under
-                <code>data/overlays/</code> draw zone highlights, snap
+                <code>packs/overlay/</code> draw zone highlights, snap
                 previews, and drag ghosts. The
-                <a href="/plasmazones/surface/">surface shaders</a>, from the
-                <a href="https://github.com/phosphor-works/phosphor-surface-packs">phosphor-surface-packs</a>
-                repository, draw on the windows themselves,
+                <a href="/plasmazones/surface/">surface shaders</a> under
+                <code>packs/surface/</code> draw on the windows themselves,
                 and add a backdrop pass for the ones that sample the scene
                 behind the window. The
                 <a href="/plasmazones/animations/">animation packs</a> under
-                <code>data/animations/</code> play transitions and may ship
+                <code>packs/animation/</code> play transitions and may ship
                 a vertex shader to deform real geometry. The pack layout,
                 metadata schema, and uniform block below are common to all
                 three.
@@ -574,7 +575,7 @@ void main() {
             pack — the same check the build runs:
         </p>
 
-<Code lang="bash" code={`plasmazones-shader-validate --overlay ~/.local/share/plasmazones/shaders/my-effect`} />
+<Code lang="bash" code={`phosphor-pack-validate --overlay ~/.local/share/phosphor-works/shaders/overlays/my-effect`} />
 
         <p>
             The <code>p_&lt;id&gt;</code> defines are generated at load, so a GLSL
@@ -584,7 +585,7 @@ void main() {
             never ships or affects the compiled shader:
         </p>
 
-<Code lang="bash" code={`plasmazones-shader-validate --emit-preamble ~/.local/share/plasmazones/shaders/my-effect
+<Code lang="bash" code={`phosphor-pack-validate --emit-preamble ~/.local/share/phosphor-works/shaders/overlays/my-effect
 # writes my-effect/p_generated.glsl`} />
 
 <Code lang="glsl" code={`#include "p_generated.glsl"   // editor-only; the loader skips it at runtime`} />
@@ -612,9 +613,8 @@ void main() {
             registry, base UBO, and zone-uniform extension, and
             <a href="/libraries/surface/"><code>phosphor-surface</code></a> for the
             per-window family. Reference implementations ship under
-            <code>data/overlays/</code> and <code>data/animations/</code> in
-            the PlasmaZones source tree, and the surface packs in
-            <code>packs/</code> of phosphor-surface-packs.
+            <code>packs/overlay/</code>, <code>packs/surface/</code> and
+            <code>packs/animation/</code> of phosphor-shader-packs.
         </p>
 
             <PrevNext section="guides" />
