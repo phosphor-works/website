@@ -10,14 +10,14 @@
 //
 // Reads three sibling checkouts, each its own repository:
 //
-//     PlasmaZones             overlays, animations, CHANGELOG.md
-//     phosphor-surface-packs  the surface shader packs
+//     PlasmaZones             CHANGELOG.md
+//     phosphor-shader-packs   the overlay, surface and animation packs
 //     phosphor-engine-libs    layouts, scrolling templates, algorithms,
 //                             and the pluau prelude the algorithms run against
 //
 // They are looked up under $PHOSPHOR_WORKS_SRC (default: the directory
 // holding this repo), and each can be pointed elsewhere on its own with
-// $PLASMAZONES_SRC, $PHOSPHOR_SURFACE_PACKS_SRC or $PHOSPHOR_ENGINE_LIBS_SRC.
+// $PLASMAZONES_SRC, $PHOSPHOR_SHADER_PACKS_SRC or $PHOSPHOR_ENGINE_LIBS_SRC.
 // Emits one aggregate JSON file per data family — the gallery pages
 // import them directly.
 
@@ -31,7 +31,7 @@ import { checkout, siteRoot, worksRoot } from "./upstream-checkouts.mjs";
 let src, packsSrc, engineLibsSrc;
 try {
     src = checkout("PLASMAZONES_SRC", "PlasmaZones", "plasmazones/data");
-    packsSrc = checkout("PHOSPHOR_SURFACE_PACKS_SRC", "phosphor-surface-packs", "packs");
+    packsSrc = checkout("PHOSPHOR_SHADER_PACKS_SRC", "phosphor-shader-packs", "packs/surface");
     engineLibsSrc = checkout("PHOSPHOR_ENGINE_LIBS_SRC", "phosphor-engine-libs", "data/algorithms");
 } catch (err) {
     console.error(err.message);
@@ -77,22 +77,20 @@ fs.writeFileSync(path.join(outDir, "layouts.json"),
 console.log(`layouts: ${layouts.length} entries`);
 
 // ── Shader families ─────────────────────────────────────
-// Three sibling families, one directory each, every entry a directory
-// containing metadata.json:
+// Three sibling families, one directory each under packs/ of
+// phosphor-shader-packs, every entry a directory containing metadata.json:
 //
-//   overlays/   zone highlights, snap previews, drag ghosts
-//   surface     per-window effects (blur, glass, borders, ambience);
-//               the packs/ tree of phosphor-surface-packs, shared with
-//               Lambent
-//   animations/ open / close / minimize / desktop-switch transitions
+//   overlay/    zone highlights, snap previews, drag ghosts
+//   surface/    per-window effects (blur, glass, borders, ambience)
+//   animation/  open / close / minimize / desktop-switch transitions
 //
-// They shared a single data/shaders/ directory before 3.4.  A `shared`
+// A `shared`
 // directory sits alongside the entries in each holding common GLSL
 // includes — it has no metadata.json, so the filter below drops it.
 const SHADER_FAMILIES = [
-    { name: "overlays",   dir: path.join(src, "plasmazones/data/overlays"),   out: "overlays.json" },
-    { name: "surface",    dir: path.join(packsSrc, "packs"),                  out: "surface.json" },
-    { name: "animations", dir: path.join(src, "plasmazones/data/animations"), out: "animations.json" },
+    { name: "overlays",   dir: path.join(packsSrc, "packs/overlay"),   out: "overlays.json" },
+    { name: "surface",    dir: path.join(packsSrc, "packs/surface"),   out: "surface.json" },
+    { name: "animations", dir: path.join(packsSrc, "packs/animation"), out: "animations.json" },
 ];
 
 for (const family of SHADER_FAMILIES) {

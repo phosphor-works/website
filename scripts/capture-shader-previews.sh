@@ -15,7 +15,9 @@
 #   - plasmazones-shader-render built (cmake -DBUILD_TOOLS=ON)
 #   - ffmpeg on PATH
 #   - PlasmaZones checked out at ../PlasmaZones (or set $PLASMAZONES_SRC,
-#     or $PHOSPHOR_WORKS_SRC for the directory holding it)
+#     or $PHOSPHOR_WORKS_SRC for the directory holding it), for the renderer
+#   - phosphor-shader-packs, which holds the overlay packs, checked out at
+#     ../phosphor-shader-packs (or set $PHOSPHOR_SHADER_PACKS_SRC)
 #   - phosphor-engine-libs, which holds the layouts, checked out at
 #     ../phosphor-engine-libs (or set $PHOSPHOR_ENGINE_LIBS_SRC)
 
@@ -39,6 +41,7 @@ SITE_ROOT="$(site_root)"
 PHOSPHOR_WORKS_SRC="${PHOSPHOR_WORKS_SRC:-$(dirname "$SITE_ROOT")}"
 PLASMAZONES_SRC="${PLASMAZONES_SRC:-$PHOSPHOR_WORKS_SRC/PlasmaZones}"
 PHOSPHOR_ENGINE_LIBS_SRC="${PHOSPHOR_ENGINE_LIBS_SRC:-$PHOSPHOR_WORKS_SRC/phosphor-engine-libs}"
+PHOSPHOR_SHADER_PACKS_SRC="${PHOSPHOR_SHADER_PACKS_SRC:-$PHOSPHOR_WORKS_SRC/phosphor-shader-packs}"
 RENDERER=""
 ONLY=()
 DRY_RUN=0
@@ -59,6 +62,8 @@ Env:
                         (default: \$PHOSPHOR_WORKS_SRC/PlasmaZones)
     PHOSPHOR_ENGINE_LIBS_SRC  phosphor-engine-libs repo root, for the layouts
                         (default: \$PHOSPHOR_WORKS_SRC/phosphor-engine-libs)
+    PHOSPHOR_SHADER_PACKS_SRC  phosphor-shader-packs repo root, for the packs
+                        (default: \$PHOSPHOR_WORKS_SRC/phosphor-shader-packs)
     PHOSPHOR_WORKS_SRC  Directory holding the sibling checkouts
                         (default: the directory holding this repo)
 EOF
@@ -90,9 +95,9 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-if [[ ! -d "$PLASMAZONES_SRC/plasmazones/data/overlays" ]]; then
-    echo "Error: PlasmaZones plasmazones/data/overlays not found at $PLASMAZONES_SRC." >&2
-    echo "       Set PLASMAZONES_SRC or symlink ../PlasmaZones to the checkout." >&2
+if [[ ! -d "$PHOSPHOR_SHADER_PACKS_SRC/packs/overlay" ]]; then
+    echo "Error: phosphor-shader-packs packs/overlay not found at $PHOSPHOR_SHADER_PACKS_SRC." >&2
+    echo "       Set PHOSPHOR_SHADER_PACKS_SRC or check out ../phosphor-shader-packs." >&2
     exit 1
 fi
 
@@ -100,7 +105,7 @@ fi
 # on live windows and mid-transition surfaces respectively, so a
 # standalone preview harness cannot stage them the way it stages a
 # zone overlay; their galleries render placeholder wells instead.
-SHADER_DIR="$PLASMAZONES_SRC/plasmazones/data/overlays"
+SHADER_DIR="$PHOSPHOR_SHADER_PACKS_SRC/packs/overlay"
 LAYOUT_DIR="$PHOSPHOR_ENGINE_LIBS_SRC/data/layouts"
 OUT_DIR="$SITE_ROOT/public/plasmazones/shaders"
 
