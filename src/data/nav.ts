@@ -58,7 +58,6 @@ export const NAV: Record<string, NavSection> = {
             { group: "Reference", label: "Compatibility",   href: "/afterglow/compatibility/", desc: "Protocols and limits" },
             { group: "Reference", label: "Performance",     href: "/afterglow/performance/" },
             { group: "Reference", label: "Testing",         href: "/afterglow/testing/" },
-            { group: "Reference", label: "Writing rules",   href: "/afterglow/writing/" },
         ],
     },
 
