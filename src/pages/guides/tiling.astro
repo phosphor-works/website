@@ -140,7 +140,7 @@ return pluau.algorithm {
                 <tr><td><code>producesOverlappingZones</code></td><td><code>boolean</code></td><td>Zones may overlap (stacking / deck layouts).</td></tr>
                 <tr><td><code>centerLayout</code></td><td><code>boolean</code></td><td>Layout is centered rather than filling the screen.</td></tr>
                 <tr><td><code>overlapStacking</code></td><td><code>string</code></td><td>Overlapping layouts only: the z-order the host gives the tiled stack. <code>"lastOnTop"</code> (default) or <code>"firstOnTop"</code>.</td></tr>
-                <tr><td><code>supportsSingleWindow</code></td><td><code>boolean</code></td><td>The algorithm lays out a lone window itself. Without it, the host fills the work area when only one window is tiled.</td></tr>
+                <tr><td><code>supportsSingleWindow</code></td><td><code>boolean</code></td><td>The algorithm lays out a lone window itself. Without it, the host fills the work area when only one window is tiled, at the screen's single-window shape (Settings → Tiling → Algorithm).</td></tr>
                 <tr><td><code>retileOnFocus</code></td><td><code>boolean</code></td><td>Reflow when focus moves between tiled windows, for layouts that follow focus (a spotlight, for example).</td></tr>
                 <tr><td><code>masterZoneIndex</code></td><td><code>number</code></td><td>0-based index of the "master" zone for highlighting; <code>-1</code> = none.</td></tr>
                 <tr><td><code>zoneNumberDisplay</code></td><td><code>string</code></td><td>One of <code>"all"</code>, <code>"last"</code>, <code>"firstAndLast"</code>, <code>"none"</code>. Omit to let the renderer decide.</td></tr>
@@ -180,6 +180,7 @@ return pluau.algorithm {
                 <tr><td><code>focusedIndex</code></td><td><code>number</code></td><td>0-based index of the focused window; <code>-1</code> if none.</td></tr>
                 <tr><td><code>windows</code></td><td><code>&#123; &#123;appId, focused, windowId&#125; &#125;?</code></td><td>Per-window info, when available.</td></tr>
                 <tr><td><code>screen</code></td><td><code>&#123;id, portrait, aspectRatio&#125;?</code></td><td>Output info.</td></tr>
+                <tr><td><code>portrait</code></td><td><code>boolean</code></td><td>The screen is taller than wide (in a preview, the area is). Always present, and the same value the hooks get as <code>state.portrait</code>.</td></tr>
                 <tr><td><code>tree</code></td><td><code>SplitNode?</code></td><td>Persistent split tree (memory algorithms only).</td></tr>
                 <tr><td><code>state</code></td><td><code>&#123;[string]: any&#125;?</code></td><td>Persistent script-state table (when <code>supportsScriptState</code>) — see <a href="#resize">resize</a>.</td></tr>
                 <tr><td><code>currentGeometries</code></td><td><code>&#123;Zone&#125;?</code></td><td>Last-applied zones, advisory. Empty on the first tile of a layout.</td></tr>
@@ -228,6 +229,8 @@ local rows         = ctx.area:rows(2, ctx.innerGap)`} />
                 <tr><td><code>pluau.MIN_SPLIT</code></td><td><code>0.1</code></td><td>Lower bound for split ratios.</td></tr>
                 <tr><td><code>pluau.MAX_SPLIT</code></td><td><code>0.9</code></td><td>Upper bound for split ratios.</td></tr>
                 <tr><td><code>pluau.MAX_TREE_DEPTH</code></td><td><code>50</code></td><td>Recursion guard for tree-walking algorithms.</td></tr>
+                <tr><td><code>pluau.SPLIT_LONGEST_SIDE</code>, <code>pluau.SPLIT_ALTERNATE</code></td><td><code>"Longest side"</code>, <code>"Alternate"</code></td><td>The options of the shared <code>splitScheme</code> parameter. See <a href="#split-params">shared split parameters</a>.</td></tr>
+                <tr><td><code>pluau.SPLIT_FIRST</code>, <code>pluau.SPLIT_LAST</code></td><td><code>"First"</code>, <code>"Last"</code></td><td>The options of the shared <code>splitOrder</code> parameter.</td></tr>
             </tbody>
         </table>
 
@@ -243,7 +246,7 @@ pluau.equalColumnsLayout(area, count, gap, minSizes)
 pluau.masterStackLayout(area, count, gap, splitRatio, masterCount, minSizes, horizontal)
 pluau.deckLayout(area, count, focusedFraction, horizontal)
 pluau.lShapeLayout(area, count, gap, splitRatio, distribute, bottomWidth, rightHeight)
-pluau.dwindleLayout(area, count, splitRatio, innerGap, minSizes)
+pluau.dwindleLayout(area, count, splitRatio, innerGap, minSizes, scheme)   -- scheme is optional
 pluau.threeColumnLayout(area, count, gap, splitRatio, masterCount, minSizes)
 pluau.applyTreeGeometry(node, rect, gap)   -- memory algorithms`} />
 
@@ -258,8 +261,10 @@ pluau.applyTreeGeometry(node, rect, gap)   -- memory algorithms`} />
             <code>pluau.extractMinHeights</code>, <code>pluau.solveTwoPart</code>,
             <code>pluau.solveThreeColumn</code>, <code>pluau.applyPerWindowMinSize</code>,
             <code>pluau.computeCumulativeMinDims</code>,
-            <code>pluau.appendGracefulDegradation</code>, …). Full signatures live in
-            <code>pluau.d.luau</code>.
+            <code>pluau.appendGracefulDegradation</code>, …), and
+            <code>pluau.gridShape(count, portrait)</code>, which returns the columns and
+            rows of a square-ish grid and turns it on a portrait screen. Full signatures
+            live in <code>pluau.d.luau</code>.
         </p>
 
         <h2 id="custom">Custom parameters</h2>
@@ -305,6 +310,43 @@ end,`} />
             <code>ctx.custom and ctx.custom.&lt;name&gt;</code> and fall back to the
             default.
         </p>
+
+        <h3 id="split-params">Shared split parameters</h3>
+        <p>
+            An algorithm that builds its layout from successive splits can offer the
+            same split controls as the built-in BSP, dwindle and spiral. Put the
+            definition in <code>customParams</code> and read the value with the
+            matching reader. A reader checks the saved value and falls back to the
+            default, so no nil-check is needed.
+        </p>
+        <table>
+            <thead><tr><th>Definition</th><th>Reader</th><th>Values</th></tr></thead>
+            <tbody>
+                <tr><td><code>pluau.splitSchemeParam(default)</code></td><td><code>pluau.splitScheme(ctx, default)</code></td><td><code>"Longest side"</code> cuts each region across its longer side. <code>"Alternate"</code> turns at each level, so a 32:9 screen gets a grid instead of columns.</td></tr>
+                <tr><td><code>pluau.splitOrderParam()</code></td><td><code>pluau.splitOrder(ctx)</code></td><td>Which of two regions of the same size splits next: <code>"First"</code> (left or top, the default) or <code>"Last"</code>.</td></tr>
+                <tr><td><code>pluau.mirrorParam()</code></td><td><code>pluau.mirrored(ctx)</code></td><td><code>true</code> mirrors the layout from left to right. Apply it with <code>pluau.mirrorZones(zones, ctx.area)</code>.</td></tr>
+            </tbody>
+        </table>
+        <p>
+            <code>pluau.splitHorizontally(region, depth, scheme, area)</code> gives the
+            axis of one split: <code>true</code> for top/bottom. <code>depth</code> is
+            0 for the root. Under <code>"Alternate"</code> the root follows the
+            shape of <code>area</code>, so a portrait screen starts top/bottom.
+        </p>
+
+<Code lang="lua" code={`metadata = {
+    name = "My BSP",
+    customParams = {
+        pluau.splitSchemeParam(pluau.SPLIT_LONGEST_SIDE),
+        pluau.splitOrderParam(),
+    },
+},
+
+tile = function(ctx)
+    local scheme = pluau.splitScheme(ctx, pluau.SPLIT_LONGEST_SIDE)
+    local first = pluau.splitHorizontally(ctx.area, 0, scheme, ctx.area)
+    -- …
+end,`} />
 
         <h2 id="memory">Memory-aware algorithms (advanced)</h2>
         <p>
@@ -356,7 +398,8 @@ end,`} />
             Implement the optional <code>onWindowResized(state, resize)</code> hook.
             It receives a <code>state</code> table
             (<code>windowCount</code>, <code>masterCount</code>,
-            <code>splitRatio</code>, and the current <code>scriptState</code>) and a
+            <code>splitRatio</code>, the current <code>scriptState</code>, and
+            <code>portrait</code>, the same value as <code>ctx.portrait</code>) and a
             <code>resize</code> descriptor, and returns a table the engine acts on.
         </p>
 
