@@ -2,9 +2,9 @@
 // SPDX-FileCopyrightText: 2026 Phosphor Works Team
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// On-site summary of CONTRIBUTING.md from the PlasmaZones repo.
-// Covers the essentials contributors need before touching code,
-// and links to CONTRIBUTING.md for the full set of rules.
+// On-site summary of the phosphor-works conventions and of the build page
+// (docs/BUILD.md) of the PlasmaZones repo. It covers what contributors need
+// before they change code, and links to both for the full rules.
 
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import PageHero from "../../components/PageHero.astro";
@@ -56,8 +56,8 @@ const toc = extractGuideHeadings(import.meta.url);
 
         <h2 id="style">Code style</h2>
         <p>
-            Full conventions live in
-            <a href="https://github.com/phosphor-works/PlasmaZones/blob/main/CONTRIBUTING.md"><code>CONTRIBUTING.md</code></a>.
+            Full conventions live in the
+            <a href="https://github.com/phosphor-works/workspace/blob/main/claude/conventions.md">phosphor-works conventions</a>.
             The shape of them:
         </p>
         <ul>
@@ -125,7 +125,7 @@ ctest --output-on-failure`} />
             <code>-DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr</code>
             then <code>sudo cmake --install .</code>. For a portable
             build without KDE framework deps (daemon plus editor, no
-            KCM), add <code>-DUSE_KDE_FRAMEWORKS=OFF</code>.
+            KCM), add <code>-DPLASMAZONES_USE_KDE_FRAMEWORKS=OFF</code>.
         </p>
         <p>
             Tests use Qt Test (<code>QTEST_MAIN</code>,
@@ -146,7 +146,7 @@ ctest --output-on-failure`} />
             This walks C++ and QML sources for calls wrapped in the
             translation helpers and updates the
             <code>.ts</code> files under
-            <a href="https://github.com/phosphor-works/PlasmaZones/tree/main/plasmazones/translations"><code>plasmazones/translations/</code></a>.
+            <a href="https://github.com/phosphor-works/PlasmaZones/tree/main/plasmazones/data/translations"><code>plasmazones/data/translations/</code></a>.
             Two important rules about which helper to use:
         </p>
         <ul>
@@ -168,13 +168,12 @@ ctest --output-on-failure`} />
 
         <h2 id="commits">Commits</h2>
         <p>
-            No mandated prefix list. The rule in
-            <code>CONTRIBUTING.md</code> is "one logical change per
-            commit" with a short summary on the first line and,
-            optionally, a body explaining <em>why</em>. Every new
-            file needs SPDX headers:
+            Commit messages use Conventional Commits: one complete
+            change per commit, a short summary on the first line and
+            a body that says what changed, why, and how you verified
+            it. Every new file needs SPDX headers:
         </p>
-        <Code lang="bash" code={`// SPDX-FileCopyrightText: 2026 YourName
+        <Code lang="bash" code={`// SPDX-FileCopyrightText: 2026 Phosphor Works Team
 // SPDX-License-Identifier: GPL-3.0-or-later`} />
         <p>
             AI-assisted commits carry a
