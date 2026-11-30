@@ -81,7 +81,7 @@ export const APPS: SuiteApp[] = [
         summary: "One settings app for the whole suite, grown out of the PlasmaZones settings window.",
         status: "Planned",
         href: "/facet/",
-        repo: "https://github.com/phosphor-works/PlasmaZones/tree/main/plasmazones/src/settings",
+        repo: "https://github.com/phosphor-works/PlasmaZones/tree/main/settings/src",
     },
     {
         slug: "limn",
