@@ -12,7 +12,7 @@
 # placeholder gradient automatically.
 #
 # Requires:
-#   - plasmazones-shader-render built (cmake -DBUILD_TOOLS=ON)
+#   - plasmazones-shader-render built (cmake -DPLASMAZONES_BUILD_TOOLS=ON)
 #   - ffmpeg on PATH
 #   - PlasmaZones checked out at ../PlasmaZones (or set $PLASMAZONES_SRC,
 #     or $PHOSPHOR_WORKS_SRC for the directory holding it), for the renderer
@@ -112,7 +112,6 @@ OUT_DIR="$SITE_ROOT/public/plasmazones/shaders"
 if [[ -z "$RENDERER" ]]; then
     for candidate in \
         "$PLASMAZONES_SRC/build/bin/plasmazones-shader-render" \
-        "$PLASMAZONES_SRC/build/plasmazones/tools/shader-render/plasmazones-shader-render" \
         "$PLASMAZONES_SRC/build/tools/shader-render/plasmazones-shader-render"
     do
         if [[ -x "$candidate" ]]; then
@@ -124,7 +123,7 @@ fi
 
 if [[ -z "$RENDERER" || ! -x "$RENDERER" ]]; then
     echo "Error: plasmazones-shader-render not found." >&2
-    echo "       Build it with: cmake -B build -DBUILD_TOOLS=ON && cmake --build build --target plasmazones-shader-render" >&2
+    echo "       Build it with: cmake -B build -DPLASMAZONES_BUILD_TOOLS=ON && cmake --build build --target plasmazones-shader-render" >&2
     echo "       Or pass --renderer PATH." >&2
     exit 1
 fi

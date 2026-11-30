@@ -427,7 +427,7 @@ try {
 // its group, type, default, clamp range, and legal values — feeding
 // the reference at /plasmazones/settings/.
 //
-// Produced by plasmazones-settings-schema-dump, a BUILD_TOOLS binary
+// Produced by plasmazones-settings-schema-dump, a PLASMAZONES_BUILD_TOOLS binary
 // in the PlasmaZones tree. It links the daemon's core library and
 // calls buildSettingsSchema() directly, so this needs a built
 // checkout but no running daemon, no D-Bus, and no display. (The
@@ -472,7 +472,7 @@ try {
         console.warn(
             `settings: '${schemaBin}' not found — skipping settings sync.\n` +
             `  Build it from a PlasmaZones checkout to regenerate settings.json:\n` +
-            `    cmake -DBUILD_TOOLS=ON . && make plasmazones-settings-schema-dump\n` +
+            `    cmake -DPLASMAZONES_BUILD_TOOLS=ON . && make plasmazones-settings-schema-dump\n` +
             `  or set $PZ_SCHEMA_DUMP to the binary; the existing file is left untouched.`);
     } else {
         throw err;

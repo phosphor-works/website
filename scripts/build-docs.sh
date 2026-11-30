@@ -146,11 +146,11 @@ if [ "$CLEAN" = "1" ]; then
 fi
 
 # ── Generate D-Bus interface pages from introspection XML ───────────────────
-# scripts/dbus-to-doxygen.py reads $PLASMAZONES_SRC/plasmazones/dbus/*.xml and emits one
+# scripts/dbus-to-doxygen.py reads $PLASMAZONES_SRC/plasmazones/data/dbus/*.xml and emits one
 # Markdown page per interface under docs/generated/dbus-raw/, plus an index
 # page.  Output goes to the `-raw` staging dir so the subsequent fence
 # preprocessor can rewrite fenced code blocks before doxygen sees them.
-DBUS_DIR="$PLASMAZONES_SRC/plasmazones/dbus"
+DBUS_DIR="$PLASMAZONES_SRC/plasmazones/data/dbus"
 DBUS_RAW="$ROOT/docs/generated/dbus-raw"
 if [ -d "$DBUS_DIR" ]; then
     echo "generating D-Bus API pages from $DBUS_DIR..."
