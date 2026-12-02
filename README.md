@@ -131,6 +131,11 @@ back. Thus `src/data/plasmazones/` in this repository is only the start point of
 `settings.json` is the exception. It needs a built PlasmaZones tree, so the deploy uses the committed copy. You must
 sync and commit it by hand.
 
+## Contributing
+
+[CONTRIBUTING.md](CONTRIBUTING.md) tells how to propose a change, which licenses apply, and how to sign off your
+commits.
+
 ## License
 
 The code is licensed under `GPL-3.0-or-later`, and the license text is in `LICENSE`. The palette hex values are facts
