@@ -1,0 +1,139 @@
+---
+// SPDX-FileCopyrightText: 2026 Phosphor Works Team
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// /afterglow/package-index/ — the packages of the reviewed Afterglow
+// package index, read at build time from the index.json of the
+// afterglow-packages checkout.  A filter box narrows the list in the
+// browser.  Afterglow installs a listed package with `afterglow pkg add ID`.
+
+import fs from "node:fs";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageHero from "../../components/PageHero.astro";
+import Breadcrumb from "../../components/Breadcrumb.astro";
+import Sidebar from "../../components/Sidebar.astro";
+import { afterglowPackageIndexFile } from "../../../scripts/upstream-checkouts.mjs";
+import "../../styles/home.css";
+import "../../styles/guide.css";
+
+type Pin = { commit?: string; archiveSha256?: string; tree: string; permissions: string[] };
+type Entry = {
+    source: string;
+    kind?: "package" | "library";
+    name: string;
+    description: string;
+    license: string;
+    homepage: string;
+    versions: Record<string, Pin>;
+};
+
+const index = JSON.parse(fs.readFileSync(afterglowPackageIndexFile(), "utf8")) as {
+    indexVersion: number;
+    packages: Record<string, Entry>;
+};
+
+// The highest version X.Y.Z of an entry.
+function latest(versions: Record<string, Pin>): string {
+    const key = (v: string) => v.split(".").map(Number);
+    return Object.keys(versions).sort((a, b) => {
+        const [x, y] = [key(a), key(b)];
+        return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
+    }).at(-1) ?? "";
+}
+
+// The page of a gh: source, else the source as it is.
+function sourceLink(source: string): string {
+    return source.startsWith("gh:") ? `https://github.com/${source.slice(3)}` : source.replace(/^git\+/, "");
+}
+
+const packages = Object.entries(index.packages).map(([id, entry]) => {
+    const version = latest(entry.versions);
+    return { id, ...entry, kind: entry.kind ?? "package", version, permissions: entry.versions[version]?.permissions ?? [] };
+});
+const repo = "https://github.com/phosphor-works/afterglow-packages";
+---
+
+<BaseLayout
+    title="Package index — Afterglow"
+    description="The reviewed Luau packages of Afterglow, which afterglow pkg add installs by their ID."
+>
+    <main id="main" class="container guide guide-with-sidebar">
+
+        <Sidebar section="afterglow" />
+
+        <article class="guide-content">
+            <Breadcrumb currentLabel="Package index" />
+            <PageHero title="Package index" />
+
+            <p class="lede">
+                These are the packages of the reviewed
+                <a href={repo}>Afterglow package index</a>. A review reads the
+                code of each version before it is listed. Afterglow installs a
+                listed package with <code>afterglow pkg add ID</code>, and only
+                at the versions that the index lists.
+                <a href="/afterglow/packages/#package-indexes">Package indexes</a>
+                tells how indexes, installs and updates work.
+            </p>
+
+            {packages.length === 0 ? (
+                <p class="index-empty" role="note">
+                    No package is listed yet. To list your package, follow
+                    <a href={`${repo}#add-a-package`}>Add a package</a> in the
+                    index repository.
+                </p>
+            ) : (
+                <>
+                    <label class="index-filter">
+                        <span>Filter</span>
+                        <input type="search" id="package-filter" placeholder="Name, ID or description" autocomplete="off" />
+                    </label>
+                    <ul class="index-list" id="package-list">
+                        {packages.map(p => (
+                            <li class="index-entry" data-text={`${p.id} ${p.name} ${p.description}`.toLowerCase()}>
+                                <h2 id={p.id}>{p.name} <span class="muted">{p.id} {p.version}</span></h2>
+                                <p>{p.description}</p>
+                                <p class="muted">
+                                    {p.kind === "library" ? "Library" : "Package"} · {p.license} ·
+                                    {p.permissions.length > 0 ? ` Permissions: ${p.permissions.join(", ")}` : " No permissions"}
+                                </p>
+                                <p>
+                                    <code>afterglow pkg add {p.id}</code>
+                                    · <a href={p.homepage}>Homepage</a>
+                                    · <a href={sourceLink(p.source)}>Source</a>
+                                </p>
+                            </li>
+                        ))}
+                    </ul>
+                    <p class="index-empty" id="package-none" hidden>No package matches the filter.</p>
+                </>
+            )}
+        </article>
+    </main>
+</BaseLayout>
+
+<script>
+    // Keeps the entries whose ID, name or description holds each word.
+    const filter = document.getElementById("package-filter") as HTMLInputElement | null;
+    const none = document.getElementById("package-none");
+    filter?.addEventListener("input", () => {
+        const words = filter.value.toLowerCase().split(/\s+/).filter(Boolean);
+        let shown = 0;
+        for (const item of document.querySelectorAll<HTMLElement>("#package-list .index-entry")) {
+            const text = item.dataset.text ?? "";
+            const match = words.every(w => text.includes(w));
+            item.hidden = !match;
+            if (match) shown++;
+        }
+        if (none) none.hidden = shown > 0;
+    });
+</script>
+
+<style>
+    .index-filter { display: flex; gap: var(--space-3); align-items: center; margin: var(--space-5) 0; }
+    .index-filter input { flex: 1; padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: 6px; background: transparent; color: inherit; }
+    .index-list { list-style: none; padding: 0; display: grid; gap: var(--space-4); }
+    .index-entry { padding: var(--space-4); border: 1px solid var(--border); border-radius: 8px; }
+    .index-entry h2 { margin: 0 0 var(--space-2); font-size: 1.2rem; }
+    .index-entry p { margin: var(--space-2) 0; }
+    .index-empty { margin-top: var(--space-5); }
+</style>

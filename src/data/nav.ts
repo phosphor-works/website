@@ -53,6 +53,7 @@ export const NAV: Record<string, NavSection> = {
             { group: "Use",   label: "External control",    href: "/afterglow/control/",       desc: "Command line and control socket" },
             { group: "Extend", label: "Luau scripting",     href: "/afterglow/scripting/" },
             { group: "Extend", label: "Packages and state", href: "/afterglow/packages/" },
+            { group: "Extend", label: "Package index",      href: "/afterglow/package-index/", desc: "Find packages to install" },
             { group: "Extend", label: "Shaders",            href: "/afterglow/shaders/",       desc: "Reactive effects" },
             { group: "Extend", label: "Shader API",         href: "/afterglow/shader-api/",    desc: "Writing shader passes" },
             { group: "Reference", label: "Compatibility",   href: "/afterglow/compatibility/", desc: "Protocols and limits" },

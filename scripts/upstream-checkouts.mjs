@@ -32,3 +32,9 @@ export function checkout(envVar, repo, marker) {
 export function afterglowDocsDir() {
     return path.join(checkout("AFTERGLOW_SRC", "Afterglow", "docs"), "docs");
 }
+
+// The index.json of the reviewed Afterglow package index, which
+// /afterglow/package-index/ lists.
+export function afterglowPackageIndexFile() {
+    return path.join(checkout("AFTERGLOW_PACKAGES_SRC", "afterglow-packages", "index.json"), "index.json");
+}

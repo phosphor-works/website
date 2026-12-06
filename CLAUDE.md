@@ -85,7 +85,8 @@ branding repository (and `public/og-image.svg`) are `CC-BY-SA-4.0`.
   `public/palette/phosphor.toml` are symlinks into it, and `src/data/palette.ts` and the Expressive Code theme
   (`src/themes/`) read the palette TOML.
 - The sibling checkouts `../PlasmaZones`, `../phosphor-shader-packs`, `../phosphor-libs`, `../phosphor-engine-libs`,
-  `../phosphor-shell-libs` and `../Afterglow` feed the galleries, the API reference and the Afterglow pages. `scripts/upstream-checkouts.mjs`
+  `../phosphor-shell-libs`, `../Afterglow` and `../afterglow-packages` feed the galleries, the API reference, the
+  Afterglow pages and the package index page (`/afterglow/package-index/`, from `index.json`). `scripts/upstream-checkouts.mjs`
   finds them. `PHOSPHOR_WORKS_SRC` moves all of them, and a per-repository variable (`PLASMAZONES_SRC`,
   `AFTERGLOW_SRC` and others, listed in the README) moves one.
 - Afterglow: `src/lib/remark-afterglow-docs.mjs` renders Afterglow's `docs/` as `/afterglow/<doc>/`. It lifts the H1
