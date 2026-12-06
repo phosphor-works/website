@@ -78,6 +78,7 @@ repositories are checked out next to this one:
 | `../phosphor-engine-libs` | placement engine headers, the `pluau` prelude for the algorithm previews | `PHOSPHOR_ENGINE_LIBS_SRC` |
 | `../phosphor-shell-libs` | shell library headers | `PHOSPHOR_SHELL_LIBS_SRC` |
 | `../Afterglow` | the Afterglow docs pages | `AFTERGLOW_SRC` |
+| `../afterglow-packages` | the Afterglow package index page | `AFTERGLOW_PACKAGES_SRC` |
 
 To look for all of them in another directory, set `PHOSPHOR_WORKS_SRC`. To use a different location for one
 checkout, set the variable of that repository.
